@@ -6,8 +6,8 @@
     <title>지각이다! 동탄초 등교 대작전</title>
     <link rel="icon" href="./icon.svg" />
     <link rel="preload" href="./ui.woff2" as="font" type="font/woff2" crossorigin />
-    <script type="module" crossorigin src="./assets/index-Dvx4Au3S.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-CEa8kdI5.css">
+    <script type="module" crossorigin src="./assets/index-DvZvJgfW.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Kyk79-0f.css">
   </head>
   <body data-mode="menu">
     <svg xmlns="http://www.w3.org/2000/svg" class="defs">
@@ -47,11 +47,26 @@
       <div id="brand">
         <img src="./title.svg" alt="지각이다!" draggable="false" />
         <div id="route">
-          <svg><use href="#pin" /></svg>신미주아파트 <svg><use href="#arrow" /></svg> 동탄초등학교
+          <svg><use href="#pin" /></svg><span id="routeOrigin">신미주아파트</span>
+          <svg><use href="#arrow" /></svg> 동탄초등학교
           <svg><use href="#flag" /></svg>
         </div>
       </div>
       <div id="launch">
+        <div id="routePicker" role="group" aria-label="출발 지점 및 캐릭터 선택">
+          <button type="button" class="route-card" data-route="shinmiju" aria-pressed="true">
+            <span class="avatar" style="--shirt: #ff4925; --bag: #ffc21c" aria-hidden="true"></span>
+            <span class="meta"><b>신미주 정류장</b><small>민준 · 656m</small></span>
+          </button>
+          <button type="button" class="route-card" data-route="thesharp" aria-pressed="false">
+            <span class="avatar" style="--shirt: #28b8a8; --bag: #ff768a" aria-hidden="true"></span>
+            <span class="meta"><b>더샵·행복주택</b><small>서연 · 476m</small></span>
+          </button>
+          <button type="button" class="route-card" data-route="eileen" aria-pressed="false">
+            <span class="avatar" style="--shirt: #ffb724; --bag: #285cc9" aria-hidden="true"></span>
+            <span class="meta"><b>에일린의뜰</b><small>지후 · 652m</small></span>
+          </button>
+        </div>
         <button id="start" class="primary">
           달리기 시작 <svg><use href="#speed" /></svg>
         </button>
