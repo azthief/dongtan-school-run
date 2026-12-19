@@ -6,8 +6,8 @@
     <title>지각이다! 동탄초 등교 대작전</title>
     <link rel="icon" href="./icon.svg" />
     <link rel="preload" href="./ui.woff2" as="font" type="font/woff2" crossorigin />
-    <script type="module" crossorigin src="./assets/index-Bfn1FGJV.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-DeU1qYzJ.css">
+    <script type="module" crossorigin src="./assets/index-DEys96jm.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-0TiwAcKy.css">
   </head>
   <body data-mode="menu">
     <svg xmlns="http://www.w3.org/2000/svg" class="defs">
@@ -26,6 +26,9 @@
       </symbol>
       <symbol id="brake" viewBox="0 0 24 24">
         <path d="M5 20h14M12 4v11m-5-5 5 5 5-5" />
+      </symbol>
+      <symbol id="slide" viewBox="0 0 24 24">
+        <path d="M4 7h16M12 11v9m-4-4 4 4 4-4" />
       </symbol>
       <symbol id="speed" viewBox="0 0 24 24"><path d="M3 4l8 8-8 8m10-16 8 8-8 8" stroke-width="4" /></symbol>
       <symbol id="bolt" viewBox="0 0 24 24">
@@ -67,15 +70,34 @@
             <span class="meta"><b>에일린의뜰</b><small>지후 · 3-1 · 740m</small></span>
           </button>
         </div>
-        <button id="start" class="primary">
-          달리기 시작 <svg><use href="#speed" /></svg>
-        </button>
-        <div id="keys" class="keyboard">
-          <span class="direction"><kbd>←</kbd><kbd>→</kbd> 좌우 이동</span>
-          <span><kbd>Space</kbd> 점프</span>
-          <span class="direction"><kbd>↓</kbd> 감속</span>
+        <div id="modeBar">
+          <div class="pill-group" id="difficultyPicker" role="group" aria-label="난이도 선택">
+            <button type="button" class="pill" data-difficulty="normal" aria-pressed="true">보통</button>
+            <button type="button" class="pill hard" data-difficulty="hard" aria-pressed="false">지각 직전 🔥</button>
+          </div>
+          <div class="pill-group" id="weatherPicker" role="group" aria-label="날씨 선택">
+            <button type="button" class="pill" data-weather="clear" aria-pressed="true">☀️ 맑음</button>
+            <button type="button" class="pill rain" data-weather="rain" aria-pressed="false">🌧️ 비</button>
+          </div>
+          <div class="pill-group" id="courseModePicker" role="group" aria-label="코스 배치 모드">
+            <button type="button" class="pill" data-course-mode="daily" aria-pressed="true">오늘의 코스</button>
+            <button type="button" class="pill" data-course-mode="standard" aria-pressed="false">표준</button>
+            <button type="button" class="pill" data-course-mode="random" aria-pressed="false">랜덤</button>
+          </div>
         </div>
-        <div class="touch hint">방향과 감속은 길게 · 점프는 한 번</div>
+        <div id="startRow">
+          <button id="start" class="primary">
+            달리기 시작 <svg><use href="#speed" /></svg>
+          </button>
+          <button type="button" id="quizBtn" data-armed="false">🛡️ 안전 O/X 퀴즈 (+2⚡)</button>
+        </div>
+        <div id="keys" class="keyboard">
+          <span class="direction"><kbd>←</kbd><kbd>→</kbd> 이동</span>
+          <span><kbd>Space</kbd> 점프</span>
+          <span><kbd>C</kbd> 숙이기</span>
+          <span class="direction"><kbd>↓</kbd> 정지·감속</span>
+        </div>
+        <div class="touch hint">파란불에도 좌우 확인 · 번개 5개 모으면 자동 부스트!</div>
       </div>
       <button id="viewMap" class="tool">
         <svg><use href="#map" /></svg><span>코스 보기</span>
@@ -83,15 +105,19 @@
     </div>
     <div id="hud" hidden>
       <div id="runStatus">
-        <div id="time"><img src="./icon.svg" alt="남은 시간" /><b id="clock">01:15</b></div>
-        <div id="energy">
+        <div id="time"><img src="./icon.svg" alt="남은 시간" /><b id="clock">01:25</b></div>
+        <div id="energy" aria-label="번개 부스트 게이지">
           <svg><use href="#bolt" /></svg>
           <div id="segments"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div id="pacePill" hidden>
+          <b id="comboText"></b>
+          <span id="ghostDelta" hidden></span>
         </div>
       </div>
       <div id="progress">
         <div class="caption"><span id="place">신미주아파트</span><b id="meter"></b></div>
-        <div id="track"><i></i></div>
+        <div id="track"><i></i><b id="ghostPin" hidden aria-hidden="true"></b></div>
       </div>
       <div id="navigation">
         <section id="junction" aria-labelledby="choiceTitle" hidden>
@@ -101,10 +127,10 @@
           </div>
           <div class="route-options">
             <button type="button" id="choiceMain" aria-pressed="false" aria-keyshortcuts="Q">
-              <kbd aria-hidden="true">Q</kbd><span>큰길</span>
+              <kbd aria-hidden="true">Q</kbd><span class="opt-text"><b>큰길</b><small>넓고 안전</small></span>
             </button>
             <button type="button" id="choiceAlt" aria-pressed="false" aria-keyshortcuts="E">
-              <kbd aria-hidden="true">E</kbd><span>지름길</span>
+              <kbd aria-hidden="true">E</kbd><span class="opt-text"><b>지름길</b><small>좁지만 빠름 ⚡</small></span>
             </button>
           </div>
         </section>
@@ -125,9 +151,12 @@
             <span>오른쪽</span>
           </button>
         </div>
-        <div class="control-pair" role="group" aria-label="감속 및 점프">
+        <div class="control-pair" role="group" aria-label="감속, 숙이기, 점프">
           <button type="button" data-action="brake" aria-label="감속 (길게 누르기)">
             <svg aria-hidden="true"><use href="#brake" /></svg><span>감속</span>
+          </button>
+          <button type="button" data-action="slide" aria-label="숙이기">
+            <svg aria-hidden="true"><use href="#slide" /></svg><span>숙이기</span>
           </button>
           <button type="button" data-action="jump" aria-label="점프">
             <svg aria-hidden="true" style="transform: rotate(-90deg)"><use href="#arrow" /></svg>
